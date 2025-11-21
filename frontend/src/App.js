@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { FileText, Presentation, Plus, Edit, Download, ThumbsUp, ThumbsDown, Sparkles, Trash2, ArrowUp, ArrowDown, Save, LogOut, User } from 'lucide-react';
+import ThemeToggle from './components/ThemeToggle';
 
 const API_BASE = 'http://localhost:5000/api';
 
@@ -42,6 +43,8 @@ try {
 
 };
 
+
+
 // Auth Component
 const AuthForm = ({ onLogin }) => {
   const [isLogin, setIsLogin] = useState(true);
@@ -82,7 +85,7 @@ const AuthForm = ({ onLogin }) => {
           <div className="inline-flex items-center justify-center w-16 h-16 bg-indigo-600 rounded-full mb-4">
             <FileText className="w-8 h-8 text-white" />
           </div>
-          <h1 className="text-3xl font-bold text-gray-900">infini</h1>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">infini</h1>
           <p className="text-gray-600 mt-2">Infinite AI Document Generation</p>
 
         </div>
@@ -153,8 +156,13 @@ const AuthForm = ({ onLogin }) => {
   );
 };
 
+
+const toTitleCase = (str) =>
+  str.replace(/\w\S*/g, (txt) =>
+    txt.charAt(0).toUpperCase() + txt.substring(1).toLowerCase()
+  );
 // Dashboard Component
-const Dashboard = ({ user, onLogout, onSelectProject, onNewProject }) => {
+const Dashboard = ({ user, theme, setTheme, onLogout, onSelectProject, onNewProject }) => {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -185,33 +193,43 @@ const Dashboard = ({ user, onLogout, onSelectProject, onNewProject }) => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <nav className="bg-white shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-          <div className="flex items-center gap-3">
-            <FileText className="w-8 h-8 text-indigo-600" />
-            <h1 className="text-2xl font-bold text-gray-900">infini</h1>
+<div className="min-h-screen relative overflow-hidden bg-gray-50 dark:bg-black">
+  <div className="moving-gradient-bg"></div>
 
-          </div>
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2 text-gray-700">
-              <User className="w-5 h-5" />
-              <span>{user.name}</span>
-            </div>
-            <button
-              onClick={onLogout}
-              className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:text-gray-900"
-            >
-              <LogOut className="w-5 h-5" />
-              Logout
-            </button>
-          </div>
-        </div>
-      </nav>
+<nav className="bg-white dark:bg-gray-800 shadow-sm border-b dark:border-gray-700">
+  <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
 
+    {/* Left Logo */}
+    <div className="flex items-center gap-3">
+      <FileText className="w-8 h-8 text-indigo-600" />
+      <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">infini</h1>
+    </div>
+
+    {/* Right Controls */}
+    <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
+        <User className="w-5 h-5" />
+        <span className="hidden sm:inline">{user.name}</span>
+      </div>
+
+      <ThemeToggle theme={theme} setTheme={setTheme} />
+
+      <button
+        onClick={onLogout}
+        className="flex items-center gap-2 px-4 py-2 text-gray-600 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white transition"
+      >
+        <LogOut className="w-5 h-5" />
+        <span className="hidden sm:inline">Logout</span>
+      </button>
+    </div>
+
+  </div>
+</nav>
+
+     
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="flex justify-between items-center mb-8">
-          <h2 className="text-3xl font-bold text-gray-900">My Projects</h2>
+          <h2 className="text-3xl font-bold text-gray-900 dark:text-gray-100">My Projects</h2>
           <button
             onClick={onNewProject}
             className="flex items-center gap-2 bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 transition-colors"
@@ -228,7 +246,7 @@ const Dashboard = ({ user, onLogout, onSelectProject, onNewProject }) => {
         ) : projects.length === 0 ? (
           <div className="bg-white rounded-lg shadow-sm p-12 text-center">
             <FileText className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">No projects yet</h3>
+            <h3 className="text-xl font-semibold text-gray-900 mb-2 dark:text-gray-100">No projects yet</h3>
             <p className="text-gray-600 mb-6">Create your first AI-powered document</p>
             <button
               onClick={onNewProject}
@@ -250,7 +268,7 @@ const Dashboard = ({ user, onLogout, onSelectProject, onNewProject }) => {
                       <Presentation className="w-8 h-8 text-orange-600" />
                     )}
                     <div>
-                      <h3 className="font-semibold text-gray-900">{project.title}</h3>
+                      <h3 className="font-semibold text-gray-900 dark:text-gray-1000"> {toTitleCase(project.title)}</h3>
                       <span className="text-sm text-gray-500">
                         {project.document_type === 'docx' ? 'Word Document' : 'PowerPoint'}
                       </span>
@@ -525,9 +543,9 @@ const SectionCard = ({ section, index, onRefine, onLike, onComment }) => {
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-sm p-6">
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
       <div className="flex justify-between items-start mb-4">
-        <h3 className="text-lg font-semibold text-gray-900">
+        <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
           {index + 1}. {section.title}
         </h3>
         <div className="flex gap-2">
@@ -605,7 +623,7 @@ const SectionCard = ({ section, index, onRefine, onLike, onComment }) => {
 };
 
 // Editor Component
-const Editor = ({ project, onBack }) => {
+const Editor = ({ project, theme, setTheme, onBack }) => {
   const [sections, setSections] = useState([]);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
@@ -730,7 +748,7 @@ const Editor = ({ project, onBack }) => {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <Sparkles className="w-16 h-16 text-indigo-600 mx-auto mb-4 animate-pulse" />
-          <h3 className="text-xl font-semibold text-gray-900 mb-2">
+          <h3 className="text-xl font-semibold text-gray-900 mb-2 dark:text-gray-100">
             Generating Content with AI
           </h3>
           <p className="text-gray-600">This may take a moment...</p>
@@ -740,31 +758,59 @@ const Editor = ({ project, onBack }) => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <nav className="bg-white shadow-sm border-b sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-          <div className="flex items-center gap-4">
-            <button
-              onClick={onBack}
-              className="text-gray-600 hover:text-gray-900"
-            >
-              ← Back
-            </button>
-            <div>
-              <h1 className="text-xl font-bold text-gray-900">{project.title}</h1>
-              <p className="text-sm text-gray-600">{project.document_type === 'docx' ? 'Word Document' : 'PowerPoint Presentation'}</p>
-            </div>
-          </div>
-          <button
-            onClick={exportDocument}
-            disabled={exporting}
-            className="flex items-center gap-2 bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
-          >
-            <Download className="w-5 h-5" />
-            {exporting ? 'Exporting...' : 'Export Document'}
-          </button>
-        </div>
-      </nav>
+    <div className="min-h-screen relative overflow-hidden bg-gray-50 dark:bg-black">
+      <div className="moving-gradient-bg"></div>
+
+      <div className="absolute inset-0 pointer-events-none">
+  <div className="animate-gradientMove opacity-40 dark:opacity-60 w-full h-full 
+                  bg-[radial-gradient(circle_at_30%_30%,rgba(99,102,241,0.3),transparent_60%), 
+                      radial-gradient(circle_at_70%_70%,rgba(236,72,153,0.25),transparent_60%),
+                      radial-gradient(circle_at_50%_90%,rgba(16,185,129,0.25),transparent_60%)]">
+  </div>
+</div>
+
+      <nav className="bg-white dark:bg-gray-800 shadow-sm border-b dark:border-gray-700 sticky top-0 z-10">
+  <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+
+    {/* LEFT SIDE → Back + Title */}
+    <div className="flex items-center gap-4">
+
+      <button
+        onClick={onBack}
+        className="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white flex items-center gap-2"
+      >
+        ← Back
+      </button>
+
+      <div>
+        <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">
+          {project.title}
+        </h1>
+        <p className="text-sm text-gray-600 dark:text-gray-400">
+          {project.document_type === 'docx'
+            ? 'Word Document'
+            : 'PowerPoint Presentation'}
+        </p>
+      </div>
+    </div>
+
+    {/* RIGHT SIDE → Theme + Export */}
+    <div className="flex items-center gap-4">
+      <ThemeToggle theme={theme} setTheme={setTheme} />
+
+      <button
+        onClick={exportDocument}
+        disabled={exporting}
+        className="flex items-center gap-2 bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+      >
+        <Download className="w-5 h-5" />
+        {exporting ? 'Exporting...' : 'Export'}
+      </button>
+    </div>
+
+  </div>
+</nav>
+
 
       <div className="max-w-5xl mx-auto px-4 py-8">
         <div className="space-y-6">
@@ -789,6 +835,13 @@ const App = () => {
   const [user, setUser] = useState(null);
   const [currentView, setCurrentView] = useState('auth');
   const [selectedProject, setSelectedProject] = useState(null);
+  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
+
+  useEffect(() => {
+    if (theme === 'dark') document.documentElement.classList.add('dark');
+    else document.documentElement.classList.remove('dark');
+  }, [theme]);
+
 
   useEffect(() => {
     const token = localStorage.getItem('token');
@@ -811,6 +864,7 @@ const App = () => {
     setCurrentView('auth');
     setSelectedProject(null);
   };
+  
 
   const handleNewProject = () => {
     setCurrentView('config');
@@ -837,13 +891,15 @@ const App = () => {
 
   if (currentView === 'dashboard') {
     return (
-      <Dashboard
-        user={user}
-        onLogout={handleLogout}
-        onSelectProject={handleSelectProject}
-        onNewProject={handleNewProject}
-      />
-    );
+  <Dashboard
+    user={user}
+    theme={theme}
+    setTheme={setTheme}
+    onLogout={handleLogout}
+    onSelectProject={handleSelectProject}
+    onNewProject={handleNewProject}
+  />
+);
   }
 
   if (currentView === 'config') {
@@ -857,11 +913,14 @@ const App = () => {
 
   if (currentView === 'editor' && selectedProject) {
     return (
-      <Editor
-        project={selectedProject}
-        onBack={handleBackToDashboard}
-      />
-    );
+  <Editor
+    project={selectedProject}
+    theme={theme}
+    setTheme={setTheme}
+    onBack={handleBackToDashboard}
+  />
+);
+
   }
 
   return null;
